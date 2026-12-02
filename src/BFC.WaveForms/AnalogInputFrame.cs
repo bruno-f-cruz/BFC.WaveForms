@@ -9,9 +9,10 @@ namespace BFC.WaveForms
     /// </summary>
     public class AnalogInputFrame
     {
-        internal AnalogInputFrame(Mat data, FrameInfo info)
+        internal AnalogInputFrame(Mat data, FrameInfo info, AnalogInputMetadata metadata)
         {
             Data = data;
+            Metadata = metadata;
             SampleIndex = info.SampleIndex;
             SampleCount = info.SampleCount;
             Lost = info.Lost;
@@ -53,6 +54,65 @@ namespace BFC.WaveForms
 
         /// <summary>Gets the time of the first sample in seconds: <see cref="StartTime"/> + <see cref="SampleIndex"/> / <see cref="Frequency"/>.</summary>
         public double Timestamp { get; }
+
+        /// <summary>
+        /// Gets the acquisition settings as applied by the device. Shared by all frames of one acquisition.
+        /// </summary>
+        public AnalogInputMetadata Metadata { get; }
+
+        /// <summary>Gets the time in seconds of every sample in the frame, using the device clock.</summary>
+        public double[] GetTimestamps()
+        {
+            var timestamps = new double[SampleCount];
+            for (int i = 0; i < timestamps.Length; i++)
+            {
+                timestamps[i] = Timestamp + i / Frequency;
+            }
+            return timestamps;
+        }
+    }
+
+    /// <summary>
+    /// The settings of an analog acquisition, read back from the device after configuration.
+    /// </summary>
+    public sealed class AnalogInputMetadata
+    {
+        internal AnalogInputMetadata(string serialNumber, SampleFormat sampleFormat, double frequency, int[] channels, double[] ranges, double[] offsets)
+        {
+            SerialNumber = serialNumber;
+            SampleFormat = sampleFormat;
+            Frequency = frequency;
+            Channels = channels;
+            Ranges = ranges;
+            Offsets = offsets;
+            RawScales = Array.ConvertAll(ranges, range => range / 65536.0);
+        }
+
+        /// <summary>Gets the serial number of the device.</summary>
+        public string SerialNumber { get; }
+
+        /// <summary>Gets the sample format of <see cref="AnalogInputFrame.Data"/>.</summary>
+        public SampleFormat SampleFormat { get; }
+
+        /// <summary>Gets the sample frequency in Hz applied by the device.</summary>
+        public double Frequency { get; }
+
+        /// <summary>Gets the device channel of each row of <see cref="AnalogInputFrame.Data"/>.</summary>
+        public int[] Channels { get; }
+
+        /// <summary>Gets the input range (peak to peak) in volts applied to each row.</summary>
+        public double[] Ranges { get; }
+
+        /// <summary>Gets the input offset in volts applied to each row.</summary>
+        public double[] Offsets { get; }
+
+        /// <summary>
+        /// Gets the volts per raw unit of each row: volts = raw * <see cref="RawScales"/>[row] + <see cref="Offsets"/>[row].
+        /// </summary>
+        public double[] RawScales { get; }
+
+        /// <inheritdoc/>
+        public override string ToString() => $"{SerialNumber}: {Channels.Length} channel(s) at {Frequency} Hz ({SampleFormat})";
     }
 
     /// <summary>Allocates <see cref="Mat"/> frames whose rows the driver fills directly.</summary>

@@ -111,8 +111,9 @@ namespace BFC.WaveForms
                 var analogIn = reservation.Device.AnalogIn
                     ?? throw new InvalidOperationException($"{reservation.Device} has no AnalogIn instrument.");
                 Configure(analogIn);
-                if (SampleFormat == SampleFormat.Raw) Run<short>(analogIn, Depth.S16, observer, cancellationToken);
-                else Run<double>(analogIn, Depth.F64, observer, cancellationToken);
+                var metadata = ReadMetadata(reservation.Device.Info.SerialNumber, analogIn);
+                if (SampleFormat == SampleFormat.Raw) Run<short>(analogIn, Depth.S16, metadata, observer, cancellationToken);
+                else Run<double>(analogIn, Depth.F64, metadata, observer, cancellationToken);
             }, cancellationToken, TaskCreationOptions.LongRunning, TaskScheduler.Default));
         }
 
@@ -158,7 +159,22 @@ namespace BFC.WaveForms
             }
         }
 
-        void Run<TSample>(AnalogIn analogIn, Depth depth, IObserver<AnalogInputFrame> observer, CancellationToken cancellationToken)
+        AnalogInputMetadata ReadMetadata(string serialNumber, AnalogIn analogIn)
+        {
+            var channels = GetChannels().Select(channel => channel.Channel).ToArray();
+            lock (analogIn.SyncRoot)
+            {
+                return new AnalogInputMetadata(
+                    serialNumber,
+                    SampleFormat,
+                    analogIn.Frequency,
+                    channels,
+                    channels.Select(channel => analogIn.Channels[channel].Range).ToArray(),
+                    channels.Select(channel => analogIn.Channels[channel].Offset).ToArray());
+            }
+        }
+
+        void Run<TSample>(AnalogIn analogIn, Depth depth, AnalogInputMetadata metadata, IObserver<AnalogInputFrame> observer, CancellationToken cancellationToken)
             where TSample : unmanaged
         {
             var channels = GetChannels().Select(channel => channel.Channel).ToArray();
@@ -174,7 +190,7 @@ namespace BFC.WaveForms
                 {
                     if (ThrowOnDataLoss && (info.Lost > 0 || info.Corrupted > 0))
                         throw new InvalidOperationException($"{info.Lost} samples lost and {info.Corrupted} corrupted at sample {info.SampleIndex}. Reduce the frequency or the number of channels.");
-                    observer.OnNext(new AnalogInputFrame(data, info));
+                    observer.OnNext(new AnalogInputFrame(data, info, metadata));
                 }
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

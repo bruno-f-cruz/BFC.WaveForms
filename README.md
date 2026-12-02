@@ -43,6 +43,8 @@ clocks the samples: the poll interval only affects latency. Each frame carries `
 comes from the device: newer devices (Analog Discovery 3, ADP3000, Digital Discovery) report a device counter, the
 Analog Discovery 2 reports host time.
 
+**Metadata.** Each frame has a `Metadata` object holding the settings the device actually applied: `SerialNumber`, `SampleFormat`, `Frequency`, and the `Channels`, `Ranges`, `Offsets` and `RawScales` of each row. Raw samples convert to volts as `raw * RawScales[row] + Offsets[row]`. `GetTimestamps()` returns the device time of every sample in the frame.
+
 **Data loss.** If the PC falls behind, `Lost` and `Corrupted` report the affected samples on the next frame. Set
 `ThrowOnDataLoss` to raise an error instead.
 

@@ -9,14 +9,14 @@ namespace WaveForms.Net
     public class DwfException : Exception
     {
         /// <summary>Initializes a new instance of the <see cref="DwfException"/> class.</summary>
-        public DwfException(int errorCode, string message)
+        public DwfException(DwfErrorCode errorCode, string message)
             : base(message)
         {
             ErrorCode = errorCode;
         }
 
-        /// <summary>Gets the SDK error code (DWFERC).</summary>
-        public int ErrorCode { get; }
+        /// <summary>Gets the SDK error code.</summary>
+        public DwfErrorCode ErrorCode { get; }
 
         /// <summary>Throws the last SDK error if the result of an SDK call indicates failure.</summary>
         internal static void Check(int result)
@@ -31,8 +31,8 @@ namespace WaveForms.Net
             sbyte* buffer = stackalloc sbyte[512];
             NativeMethods.FDwfGetLastErrorMsg(buffer);
             var message = NativeString.Read(buffer, 512).Trim();
-            if (message.Length == 0) message = $"WaveForms SDK call failed (error {code}).";
-            return new DwfException(code, message);
+            if (message.Length == 0) message = $"WaveForms SDK call failed ({(DwfErrorCode)code}).";
+            return new DwfException((DwfErrorCode)code, message);
         }
     }
 }

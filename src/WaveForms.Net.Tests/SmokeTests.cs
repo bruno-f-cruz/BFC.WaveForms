@@ -4,28 +4,29 @@ using Xunit.Abstractions;
 namespace WaveForms.Net.Tests
 {
     /// <summary>
-    /// Checks the generated bindings against the installed WaveForms runtime.
-    /// These need WaveForms installed; the enumeration test also reports connected devices.
+    /// Checks the generated bindings against the installed WaveForms runtime (skipped when it is not installed).
     /// </summary>
-    [Trait("Category", "Hardware")]
+    [Trait("Category", "Runtime")]
     public class SmokeTests
     {
         readonly ITestOutputHelper output;
 
         public SmokeTests(ITestOutputHelper output) => this.output = output;
 
-        [Fact]
-        public void GetVersion_ReturnsVersionString()
+        [SkippableFact]
+        public void Version_IsSupported()
         {
-            var version = WaveFormsLibrary.GetVersion();
-            output.WriteLine($"dwf version: {version}");
-            Assert.Matches(@"^\d+\.\d+", version);
+            Skip.IfNot(WaveFormsRuntime.IsAvailable, "WaveForms is not installed.");
+            output.WriteLine($"dwf version: {WaveFormsRuntime.Version}");
+            Assert.StartsWith($"{WaveFormsRuntime.SupportedMajorVersion}.", WaveFormsRuntime.Version);
         }
 
-        [Fact]
+        [SkippableFact]
         public void Enumerate_ListsDevices()
         {
+            Skip.IfNot(WaveFormsRuntime.IsAvailable, "WaveForms is not installed.");
             var devices = DeviceInfo.Enumerate();
+            output.WriteLine($"{devices.Count} device(s)");
             foreach (var device in devices) output.WriteLine(device.ToString());
             Assert.All(devices, device => Assert.False(string.IsNullOrEmpty(device.DeviceName)));
         }

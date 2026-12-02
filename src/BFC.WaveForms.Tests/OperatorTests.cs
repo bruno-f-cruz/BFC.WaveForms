@@ -115,5 +115,24 @@ namespace BFC.WaveForms.Tests
             }
             Assert.Equal(new ulong[] { 1, 3 }, values);
         }
+
+        public static TheoryData<string> SampleWorkflows()
+        {
+            var data = new TheoryData<string>();
+            foreach (var path in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "samples"), "*.bonsai"))
+            {
+                data.Add(Path.GetFileName(path));
+            }
+            return data;
+        }
+
+        [Theory]
+        [MemberData(nameof(SampleWorkflows))]
+        public void SampleWorkflow_LoadsWithoutDevice(string fileName)
+        {
+            using var reader = XmlReader.Create(Path.Combine(AppContext.BaseDirectory, "samples", fileName));
+            var workflow = (WorkflowBuilder)WorkflowBuilder.Serializer.Deserialize(reader)!;
+            Assert.Contains(workflow.Workflow, node => ExpressionBuilder.GetWorkflowElement(node.Value)?.GetType().Namespace == "BFC.WaveForms");
+        }
     }
 }

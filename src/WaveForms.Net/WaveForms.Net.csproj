@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Title>WaveForms.Net</Title>
+    <Description>Unofficial .NET wrapper for the Digilent WaveForms SDK (dwf). Requires WaveForms to be installed. Not affiliated with or supported by Digilent.</Description>
+    <TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
+    <PackageType>Dependency</PackageType>
+    <PackageTags>Digilent WaveForms AnalogDiscovery dwf</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="WaveForms.Net.Tests" />
+    <PackageReference Include="PolySharp" Version="1.15.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+    <PackageReference Include="System.Memory" Version="4.6.0" />
+  </ItemGroup>
+
+</Project>

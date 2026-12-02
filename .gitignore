@@ -1,0 +1,5 @@
+# Local plans and dev notes (never commit)
+.dev/
+artifacts/
+.vs/
+*.user

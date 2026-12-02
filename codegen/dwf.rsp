@@ -1,0 +1,20 @@
+# ClangSharpPInvokeGenerator options for the Digilent WaveForms SDK header (dwf.h).
+# Used by Generate-Bindings.ps1, which adds the input file, the output path and the exclusions
+# from obsolete.txt. Run the script rather than calling the generator by hand.
+--language
+c
+--namespace
+WaveForms.Net.Interop
+--library-path
+dwf
+--method-class-name
+NativeMethods
+--config
+codegen=compatible
+file=single
+--generate
+macro-bindings
+funcs-with-body=false
+# Function-like macro, not supported by the generator; reimplemented in WaveForms.Net.
+--exclude
+IsBitSet

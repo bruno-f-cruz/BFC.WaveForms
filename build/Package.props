@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <PackageTags>Bonsai Rx Digilent WaveForms AnalogDiscovery</PackageTags>
+    <PackageProjectUrl>https://github.com/bruno-f-cruz/BFC.WaveForms</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/bruno-f-cruz/BFC.WaveForms</RepositoryUrl>
+    <Authors>Bruno F. Cruz</Authors>
+    <Copyright>Copyright © Bruno F. Cruz</Copyright>
+  </PropertyGroup>
+</Project>

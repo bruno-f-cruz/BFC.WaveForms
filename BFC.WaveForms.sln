@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{D484EA01-58F6-4535-903D-F85037E549B1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WaveForms.Net", "src\WaveForms.Net\WaveForms.Net.csproj", "{2A8CD427-E16B-4A34-8B56-23ADB009DCB5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WaveForms.Net.Tests", "src\WaveForms.Net.Tests\WaveForms.Net.Tests.csproj", "{6E65E7F9-7475-4DA4-856E-A3656DA35970}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{2A8CD427-E16B-4A34-8B56-23ADB009DCB5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2A8CD427-E16B-4A34-8B56-23ADB009DCB5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2A8CD427-E16B-4A34-8B56-23ADB009DCB5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2A8CD427-E16B-4A34-8B56-23ADB009DCB5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6E65E7F9-7475-4DA4-856E-A3656DA35970}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6E65E7F9-7475-4DA4-856E-A3656DA35970}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6E65E7F9-7475-4DA4-856E-A3656DA35970}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6E65E7F9-7475-4DA4-856E-A3656DA35970}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{2A8CD427-E16B-4A34-8B56-23ADB009DCB5} = {D484EA01-58F6-4535-903D-F85037E549B1}
+		{6E65E7F9-7475-4DA4-856E-A3656DA35970} = {D484EA01-58F6-4535-903D-F85037E549B1}
+	EndGlobalSection
+EndGlobal

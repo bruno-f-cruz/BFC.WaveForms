@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Title>BFC.WaveForms</Title>
+    <Description>Unofficial Bonsai operators for Digilent WaveForms devices (Analog Discovery and others): analog acquisition and digital IO. Requires WaveForms to be installed. Not affiliated with or supported by Digilent.</Description>
+    <TargetFrameworks>net472;net8.0</TargetFrameworks>
+    <PackageTags>$(PackageTags) Bonsai Rx</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WaveForms.Net\WaveForms.Net.csproj" />
+    <PackageReference Include="Bonsai.Core" Version="2.9.0" />
+    <PackageReference Include="OpenCV.Net" Version="3.4.2" />
+    <PackageReference Include="PolySharp" Version="1.15.0" PrivateAssets="all" />
+    <InternalsVisibleTo Include="BFC.WaveForms.Design" />
+    <InternalsVisibleTo Include="BFC.WaveForms.Tests" />
+  </ItemGroup>
+
+</Project>

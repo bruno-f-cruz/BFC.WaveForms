@@ -37,7 +37,8 @@ namespace WaveForms.Net
 
         internal int Handle => Device.Handle;
 
-        internal object SyncRoot => Device.SyncRoot;
+        /// <summary>Gets the object used to serialize calls to the device (same as <see cref="DwfDevice.SyncRoot"/>).</summary>
+        public object SyncRoot => Device.SyncRoot;
 
         /// <summary>Gets the capabilities reported by the device.</summary>
         public AnalogInCapabilities Capabilities { get; }
@@ -69,7 +70,7 @@ namespace WaveForms.Net
             set { lock (SyncRoot) DwfException.Check(NativeMethods.FDwfAnalogInAcquisitionModeSet(Handle, (int)value)); }
         }
 
-        /// <summary>Gets or sets the record length in seconds for <see cref="AcquisitionMode.Record"/>; 0 records indefinitely.</summary>
+        /// <summary>Gets or sets the record length in seconds for <see cref="AcquisitionMode.Record"/>; 0 (or -1) records indefinitely.</summary>
         public unsafe double RecordLength
         {
             get { double value; lock (SyncRoot) DwfException.Check(NativeMethods.FDwfAnalogInRecordLengthGet(Handle, &value)); return value; }

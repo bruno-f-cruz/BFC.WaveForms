@@ -106,7 +106,9 @@ namespace WaveForms.Net
                     throw new NotSupportedException($"Acquisition mode {mode} is not supported by the reader; use Record or Single.");
                 foreach (var channel in analogIn.Channels) channel.Enabled = Array.IndexOf(channels, channel.Index) >= 0;
                 frequency = analogIn.Frequency;
-                analogIn.Configure(reconfigure: true, start: mode == AcquisitionMode.Record);
+                // Apply the settings first, then start, as in the SDK record samples.
+                analogIn.Configure(reconfigure: true, start: false);
+                if (mode == AcquisitionMode.Record) analogIn.Configure(reconfigure: false, start: true);
             }
             started = true;
         }
@@ -141,6 +143,11 @@ namespace WaveForms.Net
                     if (analogIn.GetStatus(readData: true) == InstrumentState.Done)
                     {
                         var count = analogIn.SamplesValid;
+                        if (count == 0)
+                        {
+                            analogIn.Configure(reconfigure: false, start: true);
+                            continue;
+                        }
                         result = allocator.Allocate(channels.Length, count);
                         for (int c = 0; c < channels.Length; c++)
                         {

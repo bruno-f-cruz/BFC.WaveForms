@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Title>BFC.WaveForms.Design</Title>
+    <Description>Visualizers and interactive panels for BFC.WaveForms (Dear ImGui / ImPlot). Not affiliated with or supported by Digilent.</Description>
+    <TargetFramework>net472</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <PackageTags>$(PackageTags) Bonsai Rx</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BFC.WaveForms\BFC.WaveForms.csproj" />
+    <PackageReference Include="Bonsai.ImGui.Design" Version="0.2.0" />
+    <PackageReference Include="Bonsai.ImPlot" Version="0.2.0" />
+    <PackageReference Include="PolySharp" Version="1.15.0" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

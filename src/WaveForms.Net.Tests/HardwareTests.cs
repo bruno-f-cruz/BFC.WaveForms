@@ -196,6 +196,20 @@ namespace WaveForms.Net.Tests
         }
 
         [SkippableFact]
+        public void Protocols_ConfigureWithoutBusPartners()
+        {
+            using var device = OpenOrSkip();
+            Skip.If(device.DigitalOut == null, "Device has no digital pins.");
+            var spi = new SpiMaster(device, 0, 1, 2, 3);
+            Assert.Equal(2, spi.Transfer(new byte[] { 1, 2 }).Length);
+            var uart = new UartPort(device, 4, 5);
+            uart.Send(new byte[] { 0x55 });
+            Assert.NotNull(uart.Receive());
+            var can = new CanBus(device, 6, 7);
+            Assert.False(can.TryReceive(out _));
+        }
+
+        [SkippableFact]
         public void DigitalOut_PulseStartsAppliesAndStops()
         {
             using var device = OpenOrSkip();

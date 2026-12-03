@@ -33,6 +33,13 @@ Operators with the same serial number share one opened device, so a workflow can
 | `DigitalInput` | Source | Acquires `DigitalInputFrame`s from the logic analyzer, like `AnalogInput`: `Data` is a one-row `Mat` of 32-bit integers, one per sample, where bit N is DIO N. `Continuous` mode streams; `Triggered` mode captures one buffer per trigger, optionally on a pin pattern (low / high / rising / falling masks) with pre-trigger samples. |
 | `DigitalChanges` | Transform | Reduces `DigitalInputFrame`s to the samples where a pin changed: emits an `IList<DigitalChange>` per frame (skipping frames without changes), each with the sample `Timestamp` and a `bool[] Pins`. Remembers the last sample across frames. |
 | `DigitalOutput` | Sink | Drives all output pins of the device from an `int` (bit N is DIO N) or from a `Mat` with one element per pin (non-zero is high). |
+| `AnalogOutputFunctionGenerator` | Source | Generates a waveform (with optional AM and FM) on an analog output channel while the workflow runs; properties apply live. |
+| `AnalogOutput` | Sink | Plays each `double[]` or `Mat` as one period of a waveform repeated at `Frequency`. |
+| `DigitalOutputPatternGenerator` | Source | Pulse train, repeating bit pattern or random bits on one pin while the workflow runs. |
+| `DigitalSpi` | Combinator | SPI master: one `SpiResult` (request, response, `TimedOut`) per request, in order. |
+| `DigitalI2c` | Combinator | I2C master: one `I2cResult` (request, data, `Acknowledged`, `TimedOut`) per `I2cTransfer`. |
+| `DigitalUart` | Combinator | UART: transmits input `byte[]`, emits received bytes. |
+| `DigitalCan` | Combinator | CAN: transmits input `CanFrame`, emits received frames. |
 | `TriggerDevice` | Sink | Software trigger for instruments whose trigger source is `PC`. |
 
 **Timing.** The WaveForms SDK has no callbacks, so the operators poll the device. In `Continuous` mode the device

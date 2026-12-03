@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\BFC.WaveForms\BFC.WaveForms.csproj" />
+    <ProjectReference Include="..\BFC.WaveForms.Design\BFC.WaveForms.Design.csproj" Condition="'$(TargetFramework)' == 'net472'" />
     <None Include="..\..\samples\*.bonsai" Link="samples\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
     <PackageReference Include="xunit" Version="2.9.3" />

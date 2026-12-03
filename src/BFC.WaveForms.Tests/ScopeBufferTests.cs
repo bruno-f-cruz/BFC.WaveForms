@@ -1,3 +1,4 @@
+#if NETFRAMEWORK
 using System.Linq;
 using Xunit;
 
@@ -226,3 +227,4 @@ namespace BFC.WaveForms.Tests
         }
     }
 }
+#endif

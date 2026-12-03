@@ -12,6 +12,7 @@
     <ProjectReference Include="..\BFC.WaveForms\BFC.WaveForms.csproj" />
     <PackageReference Include="Bonsai.ImGui.Design" Version="0.2.0" />
     <PackageReference Include="Bonsai.ImPlot" Version="0.2.0" />
+    <InternalsVisibleTo Include="BFC.WaveForms.Tests" />
     <PackageReference Include="PolySharp" Version="1.15.0" PrivateAssets="all" />
   </ItemGroup>
 

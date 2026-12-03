@@ -64,6 +64,7 @@ namespace BFC.WaveForms.Tests
             Assert.Null(loaded.Channels[0].Filter);
         }
 
+#if NETFRAMEWORK
         [Fact]
         public void OscilloscopeVisualizer_RoundTripsSettings()
         {
@@ -97,6 +98,7 @@ namespace BFC.WaveForms.Tests
             Assert.Equal(0.5, channel.VoltsPerDivision);
             Assert.Equal(1, channel.Offset);
         }
+#endif
 
         [Fact]
         public void DigitalOperators_RoundTripSettings()
@@ -180,6 +182,10 @@ namespace BFC.WaveForms.Tests
             var data = new TheoryData<string>();
             foreach (var path in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "samples"), "*.bonsai"))
             {
+#if !NETFRAMEWORK
+                // The oscilloscope lives in BFC.WaveForms.Design, which only targets .NET Framework.
+                if (File.ReadAllText(path).Contains("BFC.WaveForms.Design")) continue;
+#endif
                 data.Add(Path.GetFileName(path));
             }
             return data;

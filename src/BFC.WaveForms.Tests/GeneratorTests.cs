@@ -75,8 +75,10 @@ namespace BFC.WaveForms.Tests
         [Fact]
         public async System.Threading.Tasks.Task RunAsync_FlagsTimeouts()
         {
-            var (slow, _) = await ProtocolHelper.RunAsync(() => { System.Threading.Thread.Sleep(300); return 1; }, 0.05);
-            var (fast, value) = await ProtocolHelper.RunAsync(() => 7, 1);
+            using var release = new System.Threading.ManualResetEventSlim();
+            var (slow, _) = await ProtocolHelper.RunAsync(() => { release.Wait(); return 1; }, 0.05);
+            release.Set();
+            var (fast, value) = await ProtocolHelper.RunAsync(() => 7, 60);
 
             Assert.True(slow);
             Assert.False(fast);

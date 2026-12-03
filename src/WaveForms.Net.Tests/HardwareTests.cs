@@ -129,6 +129,99 @@ namespace WaveForms.Net.Tests
             dio.Reset();
         }
 
+        sealed class IntArrayAllocator : IFrameAllocator<int[], int>
+        {
+            public int[] Allocate(int channelCount, int sampleCount) => new int[sampleCount];
+
+            public Span<int> GetChannel(int[] frame, int channelIndex) => frame;
+        }
+
+        [SkippableFact]
+        public void DigitalIn_ReportsCapabilities()
+        {
+            using var device = OpenOrSkip();
+            var digitalIn = device.DigitalIn;
+            Skip.If(digitalIn == null, "Device has no DigitalIn.");
+            output.WriteLine($"{digitalIn!.PinCount} pins, clock {digitalIn.InternalClockFrequency} Hz, max divider {digitalIn.MaxDivider}, max buffer {digitalIn.MaxBufferSize}");
+            Assert.True(digitalIn.PinCount > 0);
+            Assert.True(digitalIn.InternalClockFrequency > 0);
+            digitalIn.Frequency = 1e6;
+            Assert.InRange(digitalIn.Frequency, 0.5e6, 1.5e6);
+        }
+
+        [SkippableFact]
+        public void DigitalIn_Record_StreamsContiguousFrames()
+        {
+            using var device = OpenOrSkip();
+            var digitalIn = device.DigitalIn;
+            Skip.If(digitalIn == null, "Device has no DigitalIn.");
+            digitalIn!.Reset();
+            digitalIn.AcquisitionMode = AcquisitionMode.Record;
+            digitalIn.SampleBits = DigitalIn.SampleBitsFor(digitalIn.PinCount);
+            digitalIn.Frequency = 100e3;
+            digitalIn.TriggerSource = TriggerSource.None;
+            var reader = new DigitalInReader<int[]>(digitalIn, 1000, new IntArrayAllocator());
+            reader.Start();
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            long expectedIndex = 0;
+            try
+            {
+                for (int i = 0; i < 20; i++)
+                {
+                    Assert.True(reader.TryRead(out var frame, out var info, timeout.Token));
+                    Assert.Equal(1000, frame.Length);
+                    Assert.Equal(1000, info.SampleCount);
+                    Assert.Equal(expectedIndex + info.Lost, info.SampleIndex);
+                    expectedIndex = info.SampleIndex + info.SampleCount;
+                    var pinMask = digitalIn.PinCount >= 32 ? -1 : (1 << digitalIn.PinCount) - 1;
+                    Assert.All(frame, sample => Assert.Equal(0, sample & ~pinMask));
+                    if (info.Lost > 0 || info.Corrupted > 0) output.WriteLine($"frame {i}: lost {info.Lost}, corrupted {info.Corrupted}");
+                }
+            }
+            finally
+            {
+                reader.Stop();
+            }
+        }
+
+        [SkippableFact]
+        public void DigitalIn_Loopback_SeesDigitalIOOutput()
+        {
+            Skip.IfNot(LoopbackWired, "Set WAVEFORMS_LOOPBACK=1 with DIO 0 wired to DIO 1.");
+            using var device = OpenOrSkip();
+            var dio = device.DigitalIO;
+            var digitalIn = device.DigitalIn;
+            Skip.If(dio == null || digitalIn == null, "Device has no DigitalIO and DigitalIn.");
+            dio!.Reset();
+            dio.SetOutputEnable(1, true);
+            digitalIn!.Reset();
+            digitalIn.AcquisitionMode = AcquisitionMode.Record;
+            digitalIn.SampleBits = DigitalIn.SampleBitsFor(digitalIn.PinCount);
+            digitalIn.Frequency = 100e3;
+            digitalIn.TriggerSource = TriggerSource.None;
+            var reader = new DigitalInReader<int[]>(digitalIn, 1000, new IntArrayAllocator());
+            reader.Start();
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            try
+            {
+                foreach (var level in new[] { true, false, true })
+                {
+                    dio.SetOutput(1, level ? 1UL : 0UL);
+                    Thread.Sleep(50);
+                    // The device keeps recording while we sleep: read through the backlog (about 5 frames) and the
+                    // frames around the change, then check the last frame, which was recorded after the level settled.
+                    int[] frame = Array.Empty<int>();
+                    for (int i = 0; i < 10; i++) Assert.True(reader.TryRead(out frame, out _, timeout.Token));
+                    Assert.All(frame, sample => Assert.Equal(level, (sample & 2) != 0));
+                }
+            }
+            finally
+            {
+                reader.Stop();
+                dio.Reset();
+            }
+        }
+
         [SkippableFact]
         public unsafe void AnalogIn_Loopback_MeasuresWavegenLevel()
         {

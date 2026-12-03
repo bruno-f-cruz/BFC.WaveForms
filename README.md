@@ -29,13 +29,11 @@ Operators with the same serial number share one opened device, so a workflow can
 | Operator | Kind | Description |
 |---|---|---|
 | `AnalogInput` | Source | Acquires `AnalogInputFrame`s: `Data` is a `Mat` with one row per channel. `Continuous` mode streams samples (each frame holds the next `BufferLength` samples); `Triggered` mode captures one buffer per trigger. Samples in volts or raw 16-bit. |
-| `AnalogInputSample` | Source | Latest voltage of one channel, at a fixed `Frequency`, or once per input element when connected to an input. |
-| `DigitalInput` | Source | Pin states (`DigitalState`: `Value` mask and `Pins` array), at a fixed `Frequency` or once per input element. |
-| `DigitalOutput` | Sink | Sets one pin (`Pin`) high or low for each Boolean input. |
-| `DigitalPortOutput` | Sink | Writes each integer input to the pins selected by `Mask` (bit N is DIO N). |
-| `DigitalOutputPanel` | Source | Emits a pin mask set from toggles in its visualizer. Connect to `DigitalPortOutput`. |
+| `OscilloscopeVisualizer` | Sink | Shows `AnalogInputFrame`s on an oscilloscope-style display, or `DigitalInputFrame`s as one lane per pin like a logic analyzer (graticule, per-channel traces, time base, display trigger, cursors, measurements) and passes them through. Settings are properties and can also be changed in the visualizer. The optional second input is a software trigger, used when `TriggerType` is `Software`. |
+| `DigitalInput` | Source | Acquires `DigitalInputFrame`s from the logic analyzer, like `AnalogInput`: `Data` is a one-row `Mat` of 32-bit integers, one per sample, where bit N is DIO N. `Continuous` mode streams; `Triggered` mode captures one buffer per trigger, optionally on a pin pattern (low / high / rising / falling masks) with pre-trigger samples. |
+| `DigitalChanges` | Transform | Reduces `DigitalInputFrame`s to the samples where a pin changed: emits an `IList<DigitalChange>` per frame (skipping frames without changes), each with the sample `Timestamp` and a `bool[] Pins`. Remembers the last sample across frames. |
+| `DigitalOutput` | Sink | Drives all output pins of the device from an `int` (bit N is DIO N) or from a `Mat` with one element per pin (non-zero is high). |
 | `TriggerDevice` | Sink | Software trigger for instruments whose trigger source is `PC`. |
-| `ListDevices` | Source | Lists the connected devices. |
 
 **Timing.** The WaveForms SDK has no callbacks, so the operators poll the device. In `Continuous` mode the device
 clocks the samples: the poll interval only affects latency. Each frame carries `SampleIndex` (counting lost samples),
@@ -47,9 +45,6 @@ Analog Discovery 2 reports host time.
 
 **Data loss.** If the PC falls behind, `Lost` and `Corrupted` report the affected samples on the next frame. Set
 `ThrowOnDataLoss` to raise an error instead.
-
-**One AnalogIn user per device.** `AnalogInput` and `AnalogInputSample` both drive the AnalogIn instrument; use one of
-them per device.
 
 See [`samples/`](samples) for example workflows.
 

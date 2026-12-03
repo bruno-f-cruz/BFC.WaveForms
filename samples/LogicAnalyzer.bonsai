@@ -1,0 +1,40 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WorkflowBuilder Version="2.9.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:p1="clr-namespace:BFC.WaveForms;assembly=BFC.WaveForms" xmlns="https://bonsai-rx.org/2018/workflow">
+  <Workflow>
+    <Nodes>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="p1:DigitalInput">
+          <p1:Mode>Continuous</p1:Mode>
+          <p1:Frequency>1000000</p1:Frequency>
+          <p1:BufferLength>10000</p1:BufferLength>
+          <p1:TriggerSource>None</p1:TriggerSource>
+          <p1:TriggerLow>0</p1:TriggerLow>
+          <p1:TriggerHigh>0</p1:TriggerHigh>
+          <p1:TriggerRising>0</p1:TriggerRising>
+          <p1:TriggerFalling>0</p1:TriggerFalling>
+          <p1:PreTriggerSamples>0</p1:PreTriggerSamples>
+          <p1:TriggerAutoTimeout>0</p1:TriggerAutoTimeout>
+          <p1:PollInterval>1</p1:PollInterval>
+          <p1:ThrowOnDataLoss>false</p1:ThrowOnDataLoss>
+        </Combinator>
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="p1:OscilloscopeVisualizer">
+          <p1:TimePerDivision>0.001</p1:TimePerDivision>
+          <p1:TriggerMode>Auto</p1:TriggerMode>
+          <p1:TriggerType>Edge</p1:TriggerType>
+          <p1:TriggerChannel>0</p1:TriggerChannel>
+          <p1:TriggerSlope>Rising</p1:TriggerSlope>
+          <p1:TriggerLevel>0</p1:TriggerLevel>
+          <p1:TriggerPosition>0.5</p1:TriggerPosition>
+          <p1:Stacked>false</p1:Stacked>
+          <p1:Cursors>false</p1:Cursors>
+          <p1:Channels />
+        </Combinator>
+      </Expression>
+    </Nodes>
+    <Edges>
+      <Edge From="0" To="1" Label="Source1" />
+    </Edges>
+  </Workflow>
+</WorkflowBuilder>

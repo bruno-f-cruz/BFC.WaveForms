@@ -3,19 +3,18 @@
   <Workflow>
     <Nodes>
       <Expression xsi:type="Combinator">
-        <Combinator xsi:type="p1:DigitalOutputPanel">
-          <p1:PinCount>8</p1:PinCount>
-          <p1:InitialValue>0</p1:InitialValue>
+        <Combinator xsi:type="IntProperty">
+          <Value>165</Value>
         </Combinator>
       </Expression>
       <Expression xsi:type="Combinator">
-        <Combinator xsi:type="p1:DigitalPortOutput">
-          <p1:Mask>255</p1:Mask>
-        </Combinator>
+        <Combinator xsi:type="p1:DigitalOutput" />
       </Expression>
       <Expression xsi:type="Combinator">
         <Combinator xsi:type="p1:DigitalInput">
-          <p1:Frequency>50</p1:Frequency>
+          <p1:Mode>Continuous</p1:Mode>
+          <p1:Frequency>100000</p1:Frequency>
+          <p1:BufferLength>1000</p1:BufferLength>
         </Combinator>
       </Expression>
     </Nodes>

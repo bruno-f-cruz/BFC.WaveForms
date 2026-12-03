@@ -33,7 +33,23 @@
           <p1:ThrowOnDataLoss>false</p1:ThrowOnDataLoss>
         </Combinator>
       </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="p1:OscilloscopeVisualizer">
+          <p1:TimePerDivision>0.001</p1:TimePerDivision>
+          <p1:TriggerMode>Auto</p1:TriggerMode>
+          <p1:TriggerType>Edge</p1:TriggerType>
+          <p1:TriggerChannel>0</p1:TriggerChannel>
+          <p1:TriggerSlope>Rising</p1:TriggerSlope>
+          <p1:TriggerLevel>0</p1:TriggerLevel>
+          <p1:TriggerPosition>0.5</p1:TriggerPosition>
+          <p1:Stacked>false</p1:Stacked>
+          <p1:Cursors>false</p1:Cursors>
+          <p1:Channels />
+        </Combinator>
+      </Expression>
     </Nodes>
-    <Edges />
+    <Edges>
+      <Edge From="0" To="1" Label="Source1" />
+    </Edges>
   </Workflow>
 </WorkflowBuilder>

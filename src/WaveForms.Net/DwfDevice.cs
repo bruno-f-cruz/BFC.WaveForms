@@ -25,6 +25,7 @@ namespace WaveForms.Net
             Info = info;
             AnalogIn = AnalogIn.TryCreate(this);
             DigitalIO = DigitalIO.TryCreate(this);
+            DigitalIn = DigitalIn.TryCreate(this);
         }
 
         /// <summary>Gets the object used to serialize calls to this device.</summary>
@@ -38,6 +39,9 @@ namespace WaveForms.Net
 
         /// <summary>Gets the static digital IO instrument, or <see langword="null"/> if the device has none.</summary>
         public DigitalIO? DigitalIO { get; }
+
+        /// <summary>Gets the DigitalIn (logic analyzer) instrument, or <see langword="null"/> if the device has none.</summary>
+        public DigitalIn? DigitalIn { get; }
 
         /// <summary>Gets whether the device has been closed.</summary>
         public bool IsClosed => handle.IsClosed;

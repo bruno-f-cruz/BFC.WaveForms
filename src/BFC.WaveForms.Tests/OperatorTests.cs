@@ -65,12 +65,61 @@ namespace BFC.WaveForms.Tests
         }
 
         [Fact]
+        public void OscilloscopeVisualizer_RoundTripsSettings()
+        {
+            var scope = new OscilloscopeVisualizer
+            {
+                TimePerDivision = 2e-4,
+                TriggerMode = OscilloscopeTriggerMode.Normal,
+                TriggerType = OscilloscopeTriggerType.Software,
+                TriggerChannel = 1,
+                TriggerSlope = OscilloscopeTriggerSlope.Either,
+                TriggerLevel = 0.25,
+                TriggerPosition = 0.3,
+                Stacked = true,
+                Cursors = true,
+            };
+            scope.Channels.Add(new OscilloscopeChannel { Enabled = false, VoltsPerDivision = 0.5, Offset = 1 });
+
+            var loaded = RoundTrip(scope);
+
+            Assert.Equal(2e-4, loaded.TimePerDivision);
+            Assert.Equal(OscilloscopeTriggerMode.Normal, loaded.TriggerMode);
+            Assert.Equal(OscilloscopeTriggerType.Software, loaded.TriggerType);
+            Assert.Equal(1, loaded.TriggerChannel);
+            Assert.Equal(OscilloscopeTriggerSlope.Either, loaded.TriggerSlope);
+            Assert.Equal(0.25, loaded.TriggerLevel);
+            Assert.Equal(0.3, loaded.TriggerPosition);
+            Assert.True(loaded.Stacked);
+            Assert.True(loaded.Cursors);
+            var channel = Assert.Single(loaded.Channels);
+            Assert.False(channel.Enabled);
+            Assert.Equal(0.5, channel.VoltsPerDivision);
+            Assert.Equal(1, channel.Offset);
+        }
+
+        [Fact]
         public void DigitalOperators_RoundTripSettings()
         {
-            Assert.Equal(5, RoundTrip(new DigitalOutput { Pin = 5 }).Pin);
-            Assert.Equal(0xF0UL, RoundTrip(new DigitalPortOutput { Mask = 0xF0 }).Mask);
-            Assert.Equal(250, RoundTrip(new DigitalInput { Frequency = 250 }).Frequency);
-            Assert.Equal(8, RoundTrip(new DigitalOutputPanel { PinCount = 8 }).PinCount);
+            Assert.Equal("SN:210321ABCDEF", RoundTrip(new DigitalOutput { SerialNumber = "SN:210321ABCDEF" }).SerialNumber);
+
+            var input = RoundTrip(new DigitalInput
+            {
+                Mode = DigitalInputMode.Triggered,
+                Frequency = 250000,
+                BufferLength = 4096,
+                TriggerSource = TriggerSource.DetectorDigitalIn,
+                TriggerRising = 0x1,
+                TriggerLow = 0x6,
+                PreTriggerSamples = 100,
+            });
+            Assert.Equal(DigitalInputMode.Triggered, input.Mode);
+            Assert.Equal(250000, input.Frequency);
+            Assert.Equal(4096, input.BufferLength);
+            Assert.Equal(TriggerSource.DetectorDigitalIn, input.TriggerSource);
+            Assert.Equal(0x1u, input.TriggerRising);
+            Assert.Equal(0x6u, input.TriggerLow);
+            Assert.Equal(100, input.PreTriggerSamples);
         }
 
         [Fact]
@@ -98,22 +147,32 @@ namespace BFC.WaveForms.Tests
         }
 
         [Fact]
-        public void DigitalState_DecodesPins()
+        public void DigitalOutput_DemultiplexesInteger()
         {
-            var state = new DigitalState(0b1010, 4);
-            Assert.Equal(new[] { false, true, false, true }, state.Pins);
+            Assert.Equal(0b1010UL, DigitalOutput.ToMask(0b1010));
+            Assert.Equal(0xFFFFFFFFUL, DigitalOutput.ToMask(-1));
         }
 
         [Fact]
-        public void DigitalOutputPanel_EmitsSetValues()
+        public void DigitalOutput_ConvertsMatrixOfPins()
         {
-            var panel = new DigitalOutputPanel { InitialValue = 1 };
-            var values = new System.Collections.Generic.List<ulong>();
-            using (panel.Generate().Subscribe(values.Add))
+            using var row = new Mat(1, 4, Depth.U8, 1);
+            using var column = new Mat(4, 1, Depth.F64, 1);
+            var pattern = new[] { 1, 0, 1, 1 };
+            for (int i = 0; i < 4; i++)
             {
-                panel.SetValue(3);
+                row.SetReal(0, i, pattern[i]);
+                column.SetReal(i, 0, pattern[i] * 0.5);
             }
-            Assert.Equal(new ulong[] { 1, 3 }, values);
+            Assert.Equal(0b1101UL, DigitalOutput.ToMask(row, 4));
+            Assert.Equal(0b1101UL, DigitalOutput.ToMask(column, 4));
+        }
+
+        [Fact]
+        public void DigitalOutput_RejectsMatrixWithWrongPinCount()
+        {
+            using var mat = new Mat(1, 3, Depth.U8, 1);
+            Assert.Throws<ArgumentException>(() => DigitalOutput.ToMask(mat, 16));
         }
 
         public static TheoryData<string> SampleWorkflows()

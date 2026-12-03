@@ -129,6 +129,140 @@ namespace WaveForms.Net.Tests
             dio.Reset();
         }
 
+        [SkippableFact]
+        public void AnalogOut_StartsAppliesAndStops()
+        {
+            using var device = OpenOrSkip();
+            var analogOut = device.AnalogOut;
+            Skip.If(analogOut == null, "Device has no AnalogOut.");
+            var channel = analogOut!.Channels[0];
+            channel.Reset();
+            channel.Carrier.Enabled = true;
+            channel.Carrier.Function = AnalogOutFunction.Sine;
+            channel.Carrier.Frequency = 1000;
+            channel.Carrier.Amplitude = 1;
+            channel.Carrier.Offset = 0.5;
+            channel.Start();
+            try
+            {
+                Assert.Equal(1000, channel.Carrier.Frequency, 3);
+                Assert.Equal(AnalogOutFunction.Sine, channel.Carrier.Function);
+
+                // Changing a setting while running and applying it does not restart or stop the channel.
+                channel.Carrier.Frequency = 2000;
+                channel.Apply();
+                Assert.Equal(2000, channel.Carrier.Frequency, 3);
+                Assert.Equal(InstrumentState.Running, channel.GetStatus());
+            }
+            finally
+            {
+                channel.Stop();
+                channel.Reset();
+            }
+        }
+
+        [SkippableFact]
+        public void AnalogOut_ConfiguresModulationNodes()
+        {
+            using var device = OpenOrSkip();
+            var analogOut = device.AnalogOut;
+            Skip.If(analogOut == null, "Device has no AnalogOut.");
+            var channel = analogOut!.Channels[0];
+            channel.Reset();
+            try
+            {
+                channel.Carrier.Enabled = true;
+                channel.Carrier.Function = AnalogOutFunction.Sine;
+                channel.Carrier.Frequency = 10e3;
+                channel.AmplitudeModulation.Enabled = true;
+                channel.AmplitudeModulation.Function = AnalogOutFunction.Sine;
+                channel.AmplitudeModulation.Frequency = 100;
+                channel.AmplitudeModulation.Amplitude = 50;
+                channel.FrequencyModulation.Enabled = true;
+                channel.FrequencyModulation.Function = AnalogOutFunction.Triangle;
+                channel.FrequencyModulation.Frequency = 10;
+                channel.FrequencyModulation.Amplitude = 20;
+                channel.Start();
+                Assert.True(channel.AmplitudeModulation.Enabled);
+                Assert.True(channel.FrequencyModulation.Enabled);
+                Assert.Equal(100, channel.AmplitudeModulation.Frequency, 3);
+                Assert.Equal(50, channel.AmplitudeModulation.Amplitude, 1); // the device quantizes the percentage
+            }
+            finally
+            {
+                channel.Stop();
+                channel.Reset();
+            }
+        }
+
+        [SkippableFact]
+        public void DigitalOut_PulseStartsAppliesAndStops()
+        {
+            using var device = OpenOrSkip();
+            var digitalOut = device.DigitalOut;
+            Skip.If(digitalOut == null, "Device has no DigitalOut.");
+            output.WriteLine($"{digitalOut!.Channels.Count} channels, clock {digitalOut.InternalClockFrequency} Hz");
+            var channel = digitalOut.Channels[0];
+            output.WriteLine($"divider {channel.DividerRange}, counter {channel.CounterRange}");
+            digitalOut.Reset();
+            channel.Enabled = true;
+            channel.SetPulse(1000, 0.25);
+            digitalOut.Start();
+            try
+            {
+                Assert.True(channel.Enabled);
+                Assert.Equal(DigitalOutType.Pulse, channel.Type);
+                channel.SetPulse(2000, 0.5);
+                digitalOut.Apply();
+                Assert.Equal(InstrumentState.Running, digitalOut.GetStatus());
+            }
+            finally
+            {
+                digitalOut.Stop();
+                digitalOut.Reset();
+            }
+        }
+
+        [SkippableFact]
+        public void DigitalOut_Loopback_PulseFrequencyAndDuty()
+        {
+            Skip.IfNot(LoopbackWired, "Set WAVEFORMS_LOOPBACK=1 with DIO 0 wired to DIO 1.");
+            using var device = OpenOrSkip();
+            var digitalOut = device.DigitalOut;
+            var digitalIn = device.DigitalIn;
+            Skip.If(digitalOut == null || digitalIn == null, "Device has no DigitalOut and DigitalIn.");
+            digitalOut!.Reset();
+            digitalOut.Channels[0].Enabled = true;
+            digitalOut.Channels[0].SetPulse(1000, 0.25);
+            digitalOut.Start();
+
+            digitalIn!.Reset();
+            digitalIn.AcquisitionMode = AcquisitionMode.Record;
+            digitalIn.SampleBits = DigitalIn.SampleBitsFor(digitalIn.PinCount);
+            digitalIn.Frequency = 100e3;
+            digitalIn.TriggerSource = TriggerSource.None;
+            var reader = new DigitalInReader<int[]>(digitalIn, 10000, new IntArrayAllocator());
+            reader.Start();
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            try
+            {
+                int[] frame = Array.Empty<int>();
+                for (int i = 0; i < 3; i++) Assert.True(reader.TryRead(out frame, out _, timeout.Token));
+
+                // 10000 samples at 100 kHz is 0.1 s: 100 periods of a 1 kHz pulse at 25 % duty.
+                var high = frame.Count(sample => (sample & 2) != 0);
+                var rising = Enumerable.Range(1, frame.Length - 1).Count(i => (frame[i] & 2) != 0 && (frame[i - 1] & 2) == 0);
+                Assert.InRange(rising, 98, 102);
+                Assert.InRange(high / (double)frame.Length, 0.23, 0.27);
+            }
+            finally
+            {
+                reader.Stop();
+                digitalOut.Stop();
+                digitalOut.Reset();
+            }
+        }
+
         sealed class IntArrayAllocator : IFrameAllocator<int[], int>
         {
             public int[] Allocate(int channelCount, int sampleCount) => new int[sampleCount];
